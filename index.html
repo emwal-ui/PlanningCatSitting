@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendrier de garde — Chats</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #fdf6ee; --surface: #ffffff; --surface2: #fdf6ee;
+  --border: rgba(0,0,0,0.07); --text: #2d2016; --text2: #7a6652; --text3: #c4aa90;
+  --accent: #ff7043; --accent2: #ffb347;
+  --radius: 20px; --radius-sm: 14px;
+  --shadow: 0 4px 24px rgba(180,120,60,0.10); --shadow-lg: 0 8px 40px rgba(180,120,60,0.16);
+  --font: 'Nunito', -apple-system, sans-serif;
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+* { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='8' fill='%23ff7043' opacity='.9'/%3E%3Ccircle cx='9' cy='12' r='4.5' fill='%23ff7043' opacity='.9'/%3E%3Ccircle cx='16' cy='10' r='4.5' fill='%23ff7043' opacity='.9'/%3E%3Ccircle cx='23' cy='12' r='4.5' fill='%23ff7043' opacity='.9'/%3E%3C/svg%3E") 16 16, auto; }
+
+#particles { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+.patte { position:absolute; font-size:18px; opacity:0; animation:flottePatte 6s ease-in-out infinite; pointer-events:none; user-select:none; }
+@keyframes flottePatte { 0%{opacity:0;transform:translateY(0) rotate(0deg);} 15%{opacity:0.18;} 85%{opacity:0.12;} 100%{opacity:0;transform:translateY(-120px) rotate(25deg);} }
+
+header { background:linear-gradient(135deg,#ff7043 0%,#ffb347 100%); position:sticky; top:0; z-index:100; padding:0 24px; box-shadow:0 4px 20px rgba(255,112,67,0.3); }
+.header-inner { max-width:1020px; margin:0 auto; height:64px; display:flex; align-items:center; gap:12px; }
+.header-cat { font-size:28px; line-height:1; animation:headBob 2.5s ease-in-out infinite; }
+@keyframes headBob { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-4px) rotate(3deg);} }
+.header-title { font-size:20px; font-weight:900; color:#fff; letter-spacing:-0.3px; text-shadow:0 2px 8px rgba(0,0,0,0.12); }
+.header-sub { font-size:13px; font-weight:600; color:rgba(255,255,255,0.75); margin-left:auto; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:50px; }
+
+.cat-walk-container { width:100%; overflow:hidden; height:48px; position:relative; background:transparent; margin-bottom:-8px; pointer-events:none; }
+.cat-walk { position:absolute; bottom:2px; font-size:28px; line-height:1; animation:walkAcross 12s linear infinite; white-space:nowrap; }
+@keyframes walkAcross {
+  0%{transform:translateX(-80px) scaleX(1);left:0;} 49%{transform:translateX(calc(100vw + 80px)) scaleX(1);left:0;}
+  50%{transform:translateX(calc(100vw + 80px)) scaleX(-1);left:0;} 51%{transform:translateX(calc(100vw + 80px)) scaleX(-1);left:0;}
+  99%{transform:translateX(-80px) scaleX(-1);left:0;} 100%{transform:translateX(-80px) scaleX(1);left:0;}
+}
+
+.tabs-wrap { max-width:1020px; margin:0 auto; padding:20px 24px 0; display:flex; gap:10px; flex-wrap:wrap; }
+.tab { padding:10px 22px; border-radius:50px; font-size:14px; font-weight:700; cursor:pointer; border:2px solid var(--border); background:var(--surface); color:var(--text2); transition:all 0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.tab:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,0.10); }
+.tab.active { background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; border-color:transparent; box-shadow:0 4px 16px rgba(255,112,67,0.4); }
+
+main { max-width:1020px; margin:0 auto; padding:20px 24px 64px; display:grid; grid-template-columns:1fr 330px; gap:20px; align-items:start; position:relative; z-index:1; }
+@media (max-width:800px) {
+  main { grid-template-columns:1fr; padding:16px 16px 48px; }
+  .tabs-wrap { padding:16px 16px 0; }
+  .col-gauche { order:2; }
+  .col-droite { order:1; }
+}
+
+.card { background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; border:1.5px solid rgba(255,180,100,0.15); transition:box-shadow 0.2s; animation:yawn 0.4s ease; }
+.card:hover { box-shadow:var(--shadow-lg); }
+@keyframes yawn { 0%,100%{transform:scaleX(1);} 30%{transform:scaleX(1.03) scaleY(0.98);} 60%{transform:scaleX(0.98) scaleY(1.01);} }
+.card-header { padding:22px 22px 0; }
+.card-title { font-size:16px; font-weight:800; letter-spacing:-0.2px; display:flex; align-items:center; gap:8px; }
+.card-subtitle { font-size:13px; color:var(--text2); margin-top:3px; font-weight:500; }
+.card-body { padding:16px 22px 22px; }
+
+.form-group { margin-bottom:14px; }
+label { display:block; font-size:12px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+select, input[type="date"], input[type="time"], textarea { width:100%; background:var(--surface2); border:1.5px solid rgba(255,180,100,0.25); border-radius:var(--radius-sm); padding:11px 14px; font-family:var(--font); font-size:15px; font-weight:600; color:var(--text); outline:none; transition:border-color 0.2s,box-shadow 0.2s; -webkit-appearance:none; appearance:none; }
+select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c4aa90' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+select[multiple] { background-image:none; padding:8px 14px; height:auto; }
+select[multiple] option { padding:6px 4px; font-weight:600; }
+select:focus, input[type="date"]:focus, input[type="time"]:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,112,67,0.15); background:#fff; }
+textarea { resize:none; height:72px; line-height:1.5; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+.btn { width:100%; background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; border:none; border-radius:var(--radius-sm); padding:13px; font-family:var(--font); font-size:15px; font-weight:800; cursor:pointer; transition:transform 0.15s,box-shadow 0.15s; box-shadow:0 4px 14px rgba(255,112,67,0.35); margin-top:4px; letter-spacing:0.2px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,112,67,0.45); }
+.btn:active { transform:scale(0.97); }
+.btn .paw { display:inline-block; transition:transform 0.15s; }
+.btn:active .paw { transform:scale(1.4) rotate(-20deg); }
+
+.toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(100px); background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; padding:12px 24px; border-radius:50px; font-size:14px; font-weight:800; z-index:999; opacity:0; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s; white-space:nowrap; box-shadow:0 4px 20px rgba(255,112,67,0.4); }
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+.cal-nav { display:flex; align-items:center; justify-content:space-between; padding:18px 22px 12px; }
+.cal-nav-title { font-size:16px; font-weight:800; }
+.cal-nav-btn { width:34px; height:34px; border-radius:50%; background:var(--surface2); border:1.5px solid rgba(255,180,100,0.3); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text2); transition:all 0.15s; font-weight:700; }
+.cal-nav-btn:hover { background:#ff7043; color:#fff; border-color:#ff7043; transform:scale(1.1); }
+.cal-grid { padding:0 14px 14px; display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; }
+.cal-dow { font-size:11px; font-weight:800; color:var(--text3); padding:4px 0 8px; text-transform:uppercase; letter-spacing:0.3px; }
+.cal-day { padding:4px 2px 6px; border-radius:12px; min-height:48px; display:flex; flex-direction:column; align-items:center; gap:3px; transition:background 0.15s; cursor:pointer; }
+.cal-day:hover { background:rgba(255,112,67,0.07); }
+.cal-day.danger { background:rgba(255,59,48,0.12); }
+.cal-day.danger .day-num { color:#c0392b; font-weight:900; }
+.cal-day.safe { background:rgba(52,199,89,0.12); }
+.cal-day.safe .day-num { color:#1a7a34; font-weight:900; }
+.day-num { font-size:13px; font-weight:700; color:var(--text); width:26px; height:26px; line-height:26px; text-align:center; border-radius:50%; }
+.cal-day.today .day-num { background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; font-weight:900; box-shadow:0 2px 8px rgba(255,112,67,0.4); }
+.day-dots { display:flex; flex-wrap:wrap; gap:2px; justify-content:center; max-width:32px; }
+.dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+.legend { padding:0 22px 20px; display:flex; flex-wrap:wrap; gap:8px; }
+.legend-sep { width:100%; font-size:11px; font-weight:800; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-top:6px; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text2); }
+.legend-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+
+.filter-bar { padding:10px 22px; border-bottom:1.5px solid rgba(255,180,100,0.12); display:flex; gap:7px; flex-wrap:wrap; align-items:center; min-height:50px; }
+.filter-chip { padding:5px 13px; border-radius:50px; font-size:12px; font-weight:700; cursor:pointer; border:1.5px solid rgba(255,180,100,0.25); background:var(--surface2); color:var(--text2); transition:all 0.15s; white-space:nowrap; }
+.filter-chip:hover { transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,0,0,0.08); }
+.filter-chip.on { color:#fff !important; border-color:transparent; box-shadow:0 3px 12px rgba(0,0,0,0.15); }
+
+.period-tabs { display:flex; border-bottom:1.5px solid rgba(255,180,100,0.12); }
+.period-tab { flex:1; padding:11px; text-align:center; font-size:12px; font-weight:800; cursor:pointer; color:#c4aa90; border-bottom:2px solid transparent; transition:all 0.2s; background:none; border-top:none; border-left:none; border-right:none; font-family:var(--font); }
+.period-tab.active { color:#ff7043; border-bottom-color:#ff7043; }
+
+.section-label { font-size:11px; font-weight:800; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; padding:14px 22px 8px; display:flex; align-items:center; gap:6px; }
+.entry-list { display:flex; flex-direction:column; }
+.entry-row { display:flex; align-items:flex-start; gap:12px; padding:13px 22px; border-bottom:1px solid rgba(255,180,100,0.1); animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); transition:background 0.1s; }
+.entry-row:last-child { border-bottom:none; }
+.entry-row:hover { background:rgba(255,112,67,0.04); }
+@keyframes popIn { 0%{opacity:0;transform:scale(0.92) translateY(6px);} 100%{opacity:1;transform:scale(1) translateY(0);} }
+.entry-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.15); transition:transform 0.2s; }
+.entry-row:hover .entry-avatar { transform:scale(1.1) rotate(-5deg); }
+.entry-info { flex:1; min-width:0; }
+.entry-name { font-size:14px; font-weight:800; }
+.entry-dates { font-size:12px; color:var(--text2); margin-top:2px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-weight:600; }
+.entry-tag { font-size:11px; font-weight:700; padding:2px 9px; border-radius:50px; white-space:nowrap; }
+.tag-absence { background:#fff0eb; color:#d04020; }
+.tag-dispo   { background:#e8faf4; color:#1a7a4a; }
+.entry-comment { font-size:12px; color:var(--text2); margin-top:3px; font-style:italic; font-weight:500; }
+.entry-del { width:28px; height:28px; border-radius:50%; background:transparent; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:14px; flex-shrink:0; transition:all 0.15s; }
+.entry-del:hover { background:rgba(255,59,48,0.1); color:#ff3b30; transform:scale(1.1); }
+.empty-state { text-align:center; padding:28px 20px; color:var(--text3); }
+.empty-icon { font-size:30px; display:block; margin-bottom:8px; animation:sleepyCat 3s ease-in-out infinite; }
+@keyframes sleepyCat { 0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);} }
+.empty-text { font-size:13px; font-weight:600; }
+
+.whisker-div { display:flex; align-items:center; gap:8px; padding:4px 22px 0; opacity:0.3; }
+.whisker { flex:1; height:1px; background:linear-gradient(90deg,transparent,#ff7043,transparent); }
+.whisker-paw { font-size:12px; }
+
+.burst { position:fixed; pointer-events:none; z-index:9999; font-size:20px; opacity:1; animation:burst 0.6s ease-out forwards; }
+@keyframes burst { 0%{transform:scale(0) rotate(0deg);opacity:1;} 60%{transform:scale(1.4) rotate(20deg);opacity:0.8;} 100%{transform:scale(2) rotate(40deg) translateY(-20px);opacity:0;} }
+
+.day-popup-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:500; display:flex; align-items:center; justify-content:center; animation:fadeOverlay 0.2s ease; }
+@keyframes fadeOverlay { from{opacity:0;} to{opacity:1;} }
+.day-popup { background:#fff; border-radius:20px; box-shadow:0 12px 48px rgba(0,0,0,0.2); padding:24px; max-width:380px; width:90%; animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); max-height:80vh; overflow-y:auto; }
+.day-popup-title { font-size:16px; font-weight:900; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+.day-popup-close { width:28px; height:28px; border-radius:50%; border:none; background:#f5f5f7; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+.day-popup-close:hover { background:#e5e5ea; }
+.day-popup-section { margin-bottom:14px; }
+.day-popup-section-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:#aeaeb2; margin-bottom:8px; }
+.day-popup-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px; background:#f5f5f7; margin-bottom:6px; }
+.day-popup-item:last-child { margin-bottom:0; }
+.day-popup-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.day-popup-name { font-size:13px; font-weight:800; }
+.day-popup-hours { font-size:12px; color:#6e6e73; font-weight:600; margin-top:1px; }
+.day-popup-comment { font-size:12px; color:#7a6652; font-style:italic; margin-top:3px; }
+.day-popup-empty { font-size:13px; color:#aeaeb2; font-weight:600; text-align:center; padding:12px; }
+
+/* FICHES CHATS */
+.cat-profiles-wrap { max-width:1020px; margin:0 auto; padding:0 24px 64px; position:relative; z-index:1; }
+@media (max-width:800px) { .cat-profiles-wrap { padding:0 16px 48px; } }
+
+.cat-tabs-nav { display:flex; gap:8px; flex-wrap:wrap; padding:20px 0 0; margin-bottom:20px; }
+.cat-tab-btn { display:flex; align-items:center; gap:8px; padding:10px 20px; border-radius:50px; font-family:var(--font); font-size:14px; font-weight:700; cursor:pointer; border:2px solid rgba(255,180,100,0.3); background:var(--surface); color:var(--text2); transition:all 0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.cat-tab-btn:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,0.10); }
+.cat-tab-btn.active { background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; border-color:transparent; box-shadow:0 4px 16px rgba(255,112,67,0.4); }
+.cat-tab-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+.cat-fiche-card { border-radius:var(--radius); box-shadow:var(--shadow-lg); overflow:hidden; border:2px solid rgba(255,180,100,0.2); transition:all 0.3s; animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+
+.fiche-header { padding:28px 28px 20px; display:flex; align-items:center; gap:18px; position:relative; }
+.fiche-header-info { flex:1; }
+.fiche-cat-name { font-size:28px; font-weight:900; letter-spacing:-0.5px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.15); display:flex; align-items:center; gap:10px; }
+.fiche-cat-subtitle { font-size:13px; font-weight:600; color:rgba(255,255,255,0.75); margin-top:4px; }
+
+.fiche-photo-wrap { position:relative; flex-shrink:0; }
+.fiche-photo { width:90px; height:90px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,0.6); box-shadow:0 4px 16px rgba(0,0,0,0.2); display:block; }
+.fiche-photo-placeholder { width:90px; height:90px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px; border:3px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.2); }
+.fiche-photo-edit-btn { position:absolute; bottom:0; right:0; width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid rgba(255,180,100,0.4); display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:transform 0.15s; }
+.fiche-photo-edit-btn:hover { transform:scale(1.15); }
+.fiche-photo-input { display:none; }
+
+.fiche-edit-btn { position:absolute; top:20px; right:20px; padding:7px 16px; border-radius:50px; font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:5px; border:2px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.2); color:#fff; backdrop-filter:blur(4px); }
+.fiche-edit-btn:hover { background:rgba(255,255,255,0.35); }
+.fiche-edit-btn.active { background:#fff; color:#ff7043; border-color:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.15); }
+
+.fiche-mood-selector { padding:0 28px 20px; display:none; }
+.fiche-mood-selector.visible { display:block; }
+.fiche-mood-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:rgba(255,255,255,0.7); margin-bottom:8px; }
+.fiche-mood-options { display:flex; gap:6px; flex-wrap:wrap; }
+.fiche-mood-opt { padding:5px 12px; border-radius:50px; font-family:var(--font); font-size:12px; font-weight:700; cursor:pointer; border:2px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.15); color:#fff; transition:all 0.15s; }
+.fiche-mood-opt:hover { background:rgba(255,255,255,0.3); }
+.fiche-mood-opt.selected { background:#fff; color:var(--text); border-color:#fff; }
+
+.fiche-body { background:#fff; padding:24px 28px 28px; }
+
+.fiche-section { margin-bottom:20px; }
+.fiche-section:last-child { margin-bottom:0; }
+.fiche-section-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.fiche-section-icon { font-size:18px; }
+.fiche-section-title { font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--text2); }
+
+.fiche-read-text { font-size:14px; font-weight:500; color:var(--text); line-height:1.6; background:var(--surface2); border-radius:12px; padding:12px 14px; white-space:pre-wrap; word-break:break-word; min-height:42px; }
+.fiche-read-text.empty { color:var(--text3); font-style:italic; font-weight:400; }
+
+.fiche-edit-textarea { width:100%; background:var(--surface2); border:1.5px solid rgba(255,180,100,0.3); border-radius:12px; padding:12px 14px; font-family:var(--font); font-size:14px; font-weight:500; color:var(--text); outline:none; resize:vertical; line-height:1.6; transition:border-color 0.2s,box-shadow 0.2s; display:none; min-height:80px; }
+.fiche-edit-textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,112,67,0.12); background:#fff; }
+
+.fiche-vet-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:500px) { .fiche-vet-grid { grid-template-columns:1fr; } }
+.fiche-vet-item { background:var(--surface2); border-radius:12px; padding:12px 14px; }
+.fiche-vet-item-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--text3); margin-bottom:4px; }
+.fiche-vet-item-val { font-size:14px; font-weight:600; color:var(--text); }
+.fiche-vet-item-val.empty { color:var(--text3); font-style:italic; font-weight:400; }
+
+.fiche-edit-input { width:100%; background:var(--surface2); border:1.5px solid rgba(255,180,100,0.3); border-radius:12px; padding:10px 14px; font-family:var(--font); font-size:14px; font-weight:500; color:var(--text); outline:none; transition:border-color 0.2s,box-shadow 0.2s; display:none; }
+.fiche-edit-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(255,112,67,0.12); background:#fff; }
+
+.fiche-divider { height:1px; background:rgba(255,180,100,0.12); margin:20px 0; }
+
+.fiche-save-btn { width:100%; margin-top:20px; background:linear-gradient(135deg,#ff7043,#ffb347); color:#fff; border:none; border-radius:var(--radius-sm); padding:13px; font-family:var(--font); font-size:15px; font-weight:800; cursor:pointer; transition:transform 0.15s,box-shadow 0.15s; box-shadow:0 4px 14px rgba(255,112,67,0.35); display:none; align-items:center; justify-content:center; gap:8px; }
+.fiche-save-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,112,67,0.45); }
+.fiche-save-btn.visible { display:flex; }
+.fiche-save-btn.saving { opacity:0.6; pointer-events:none; }
+
+.vigilance-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.vigilance-tag { display:flex; align-items:center; gap:4px; background:#fff0eb; color:#d04020; padding:4px 10px; border-radius:50px; font-size:12px; font-weight:700; }
+.vigilance-tag-del { background:none; border:none; cursor:pointer; color:#d04020; font-size:14px; line-height:1; padding:0; margin-left:2px; }
+.vigilance-add-row { display:flex; gap:8px; margin-top:8px; }
+.vigilance-add-input { flex:1; background:var(--surface2); border:1.5px solid rgba(255,180,100,0.2); border-radius:10px; padding:8px 12px; font-family:var(--font); font-size:13px; font-weight:600; color:var(--text); outline:none; }
+.vigilance-add-input:focus { border-color:var(--accent); background:#fff; }
+.vigilance-add-btn { padding:8px 14px; border-radius:10px; background:#ff7043; color:#fff; border:none; font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer; transition:background 0.15s; }
+.vigilance-add-btn:hover { background:#e8643a; }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<header>
+  <div class="header-inner">
+    <span class="header-cat">🐱</span>
+    <span class="header-title">Calendrier de garde des chats</span>
+    <span class="header-sub" id="header-count">0 entrée</span>
+  </div>
+</header>
+
+<div class="cat-walk-container"><div class="cat-walk">🐈</div></div>
+
+<div class="tabs-wrap">
+  <div class="tab active" onclick="switchTab('absence')">🏠 Déclarer une absence</div>
+  <div class="tab" onclick="switchTab('dispo')">🙋 Déclarer une disponibilité</div>
+  <div class="tab" onclick="switchTab('chats')">🐱 Fiches chats</div>
+</div>
+
+<main>
+  <div class="col-gauche" style="display:flex;flex-direction:column;gap:20px;">
+
+    <div class="card" id="form-absence">
+      <div class="card-header">
+        <div class="card-title">🏠 Déclarer une absence <span style="font-size:18px;">😿</span></div>
+        <div class="card-subtitle">Indique quand tu pars et quel(s) chat(s) ont besoin d'une garde</div>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>🐱 Chat(s) à garder</label>
+          <select id="abs-chat" multiple>
+            <option value="suki-appa">🐱 Suki et Appa</option>
+            <option value="ulki">🐱 Ulki</option>
+            <option value="plume">🐱 Plume</option>
+          </select>
+          <div style="font-size:11px;color:var(--text3);margin-top:5px;font-weight:600;">Maintiens Ctrl (ou Cmd) pour sélectionner plusieurs</div>
+        </div>
+        <div class="form-group">
+          <label>📅 Début de l'absence</label>
+          <div class="row2"><input type="date" id="abs-debut-date"><input type="time" id="abs-debut-heure" value="08:00"></div>
+        </div>
+        <div class="form-group">
+          <label>📅 Fin de l'absence</label>
+          <div class="row2"><input type="date" id="abs-fin-date"><input type="time" id="abs-fin-heure" value="20:00"></div>
+        </div>
+        <div class="form-group">
+          <label>💬 Commentaire <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)">(optionnel)</span></label>
+          <textarea id="abs-commentaire" placeholder="ex. Nourriture dans le placard du bas... 🐾"></textarea>
+        </div>
+        <button class="btn" onclick="ajouterAbsence(event)"><span class="paw">🐾</span> Ajouter l'absence</button>
+      </div>
+    </div>
+
+    <div class="card" id="form-dispo" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">🙋 Déclarer une disponibilité <span style="font-size:18px;">😸</span></div>
+        <div class="card-subtitle">Indique quand tu es disponible pour garder des chats</div>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>👤 Qui es-tu ?</label>
+          <select id="dis-personne">
+            <option value="">— Choisir —</option>
+            <option value="agathe">🌿 Agathe</option>
+            <option value="fabien">🌊 Fabien</option>
+            <option value="julie">🌺 Julie</option>
+            <option value="laurie">☀️ Laurie</option>
+            <option value="quentin">🌀 Quentin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📅 Début de disponibilité</label>
+          <div class="row2"><input type="date" id="dis-debut-date"><input type="time" id="dis-debut-heure" value="08:00"></div>
+        </div>
+        <div class="form-group">
+          <label>📅 Fin de disponibilité</label>
+          <div class="row2"><input type="date" id="dis-fin-date"><input type="time" id="dis-fin-heure" value="20:00"></div>
+        </div>
+        <div class="form-group">
+          <label>💬 Commentaire <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)">(optionnel)</span></label>
+          <textarea id="dis-commentaire" placeholder="ex. Je peux accueillir jusqu'à 2 chats... 🌿"></textarea>
+        </div>
+        <button class="btn" onclick="ajouterDispo(event)"><span class="paw">🐾</span> Ajouter ma disponibilité</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar" id="filter-bar">
+        <span style="font-size:12px;font-weight:800;color:var(--text3);">🔍 Filtrer :</span>
+      </div>
+      <div class="period-tabs">
+        <button class="period-tab active" onclick="switchPeriod('futur')">📅 À venir</button>
+        <button class="period-tab" onclick="switchPeriod('passe')">🗂️ Passées</button>
+      </div>
+      <div id="wrap-absences">
+        <div class="section-label">🏠 Absences</div>
+        <div class="entry-list" id="liste-absences"></div>
+      </div>
+      <div class="whisker-div"><div class="whisker"></div><div class="whisker-paw">🐾</div><div class="whisker"></div></div>
+      <div id="wrap-dispos">
+        <div class="section-label">🙋 Disponibilités</div>
+        <div class="entry-list" id="liste-dispos"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COLONNE DROITE : calendrier + humeur (séparés) -->
+  <div class="col-droite" style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- CARTE CALENDRIER -->
+    <div class="card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+        <span class="cal-nav-title" id="cal-titre"></span>
+        <button class="cal-nav-btn" onclick="calNext()">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="whisker-div" style="margin-bottom:8px;"><div class="whisker"></div><div class="whisker-paw">😺</div><div class="whisker"></div></div>
+      <div class="legend" id="legende"></div>
+    </div>
+
+    <!-- ✅ CARTE HUMEUR : séparée, juste en dessous du calendrier -->
+    <div class="card" style="text-align:center;padding:20px;">
+      <div style="font-size:42px;margin-bottom:8px;animation:headBob 2s ease-in-out infinite;" id="mood-cat">😺</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px;" id="mood-text">Tout va bien pour les chats !</div>
+      <div id="mood-dates" style="display:none;margin-top:8px;"></div>
+    </div>
+
+  </div>
+</main>
+
+<div class="cat-profiles-wrap" id="section-chats" style="display:none;">
+  <div class="cat-tabs-nav" id="cat-tabs-nav"></div>
+  <div id="cat-fiche-container"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseUrl = "https://aprsqhzpfuhzptpbtxxs.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwcnNxaHpwZnVoenB0cGJ0eHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjkxMDQsImV4cCI6MjA5MTcwNTEwNH0.qq7pv-k21dbFxlDY41tRqINsYq___zIbCYqMwqa98bw";
+const client = supabase.createClient(supabaseUrl, supabaseKey);
+
+client.channel('realtime-changes')
+  .on('postgres_changes', { event:'*', schema:'public', table:'absences' }, () => render())
+  .on('postgres_changes', { event:'*', schema:'public', table:'dispos' },   () => render())
+  .on('postgres_changes', { event:'*', schema:'public', table:'profils' },  () => renderProfiles())
+  .subscribe();
+
+const CHATS = {
+  'suki-appa': { label:'Suki et Appa', initiales:'SA', color:'#ff6b9d' },
+  'ulki':      { label:'Ulki',         initiales:'UL', color:'#af52de' },
+  'plume':     { label:'Plume',        initiales:'PL', color:'#5ac8fa' },
+};
+const CHATS_PROFILS = [
+  { id:'appa',  nom:'Appa',  emoji:'🟠', color:'#ff9500' },
+  { id:'suki',  nom:'Suki',  emoji:'🩷', color:'#ff6b9d' },
+  { id:'ulki',  nom:'Ulki',  emoji:'🟣', color:'#af52de' },
+  { id:'plume', nom:'Plume', emoji:'🔵', color:'#5ac8fa' },
+];
+const HUMAINS = {
+  'agathe':  { label:'Agathe',  initiales:'AG', color:'#34c759', emoji:'🌿' },
+  'fabien':  { label:'Fabien',  initiales:'FA', color:'#0071e3', emoji:'🌊' },
+  'julie':   { label:'Julie',   initiales:'JU', color:'#ff3b30', emoji:'🌺' },
+  'laurie':  { label:'Laurie',  initiales:'LA', color:'#d4a000', emoji:'☀️' },
+  'quentin': { label:'Quentin', initiales:'QU', color:'#00c7be', emoji:'🌀' },
+};
+const MOIS  = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const JOURS = ['L','M','M','J','V','S','D'];
+
+const THEMES = {
+  joueur:     { label:'🎾 Joueur',     bg:'linear-gradient(135deg,#ff7043,#ffb347)' },
+  calin:      { label:'💕 Câlin',      bg:'linear-gradient(135deg,#f093fb,#f5576c)' },
+  calme:      { label:'🌿 Calme',      bg:'linear-gradient(135deg,#43e97b,#38f9d7)' },
+  timide:     { label:'🌸 Timide',     bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)' },
+  aventurier: { label:'🌍 Aventurier', bg:'linear-gradient(135deg,#4facfe,#00f2fe)' },
+  gourmand:   { label:'🍗 Gourmand',   bg:'linear-gradient(135deg,#f6d365,#fda085)' },
+  sauvage:    { label:'🐯 Sauvage',    bg:'linear-gradient(135deg,#f83600,#f9d423)' },
+  royal:      { label:'👑 Royal',      bg:'linear-gradient(135deg,#8e2de2,#4a00e0)' },
+};
+
+let calYear, calMonth;
+let activeFilters = new Set();
+let activePeriod  = 'futur';
+let activeCatTab  = null;
+let editModes     = {};
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+async function load() {
+  const { data: absences } = await client.from('absences').select('*');
+  const { data: dispos }   = await client.from('dispos').select('*');
+  return { absences: absences ?? [], dispos: dispos ?? [] };
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDH(d,h) { if(!d) return ''; const [y,m,j]=d.split('-'); return `${j}/${m}/${y} à ${h}`; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function spawnBurst(e) {
+  const emojis = ['🐾','😸','🐱','✨','🌟','💕'];
+  for (let i=0; i<5; i++) {
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'burst';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left = (e.clientX+(Math.random()-0.5)*60)+'px';
+      el.style.top  = (e.clientY+(Math.random()-0.5)*40)+'px';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 700);
+    }, i*80);
+  }
+}
+
+document.addEventListener('click', e => {
+  if (Math.random()<0.25) {
+    const paw = document.createElement('div');
+    paw.className='burst'; paw.textContent='🐾';
+    paw.style.left=e.clientX+'px'; paw.style.top=e.clientY+'px'; paw.style.fontSize='14px';
+    document.body.appendChild(paw); setTimeout(()=>paw.remove(),700);
+  }
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((el,i)=>
+    el.classList.toggle('active',(i===0&&tab==='absence')||(i===1&&tab==='dispo')||(i===2&&tab==='chats')));
+  document.getElementById('form-absence').style.display  = tab==='absence' ? '' : 'none';
+  document.getElementById('form-dispo').style.display    = tab==='dispo'   ? '' : 'none';
+  document.querySelector('main').style.display           = tab==='chats'   ? 'none' : '';
+  document.getElementById('section-chats').style.display = tab==='chats'   ? '' : 'none';
+  if (tab==='chats') renderProfiles();
+}
+
+function switchPeriod(period) {
+  activePeriod = period;
+  document.querySelectorAll('.period-tab').forEach((el,i)=>
+    el.classList.toggle('active',(i===0&&period==='futur')||(i===1&&period==='passe')));
+  render();
+}
+
+// ===== POPUP JOUR =====
+async function openDayPopup(dayStr) {
+  const { data: absences } = await client.from('absences').select('*');
+  const { data: dispos }   = await client.from('dispos').select('*');
+  const [y,m,d] = dayStr.split('-');
+  const dayAbs  = (absences||[]).filter(e=>dayStr>=e.debutD&&dayStr<=e.finD);
+  const dayDis  = (dispos||[]).filter(e=>dayStr>=e.debutD&&dayStr<=e.finD);
+
+  let html = `<div class="day-popup-overlay" onclick="closeDayPopup(event)"><div class="day-popup">
+    <div class="day-popup-title">📅 ${d}/${m}/${y}
+      <button class="day-popup-close" onclick="document.querySelector('.day-popup-overlay').remove()">✕</button>
+    </div>
+    <div class="day-popup-section"><div class="day-popup-section-title">🏠 Absences</div>`;
+  if (dayAbs.length) {
+    dayAbs.forEach(e=>{
+      const c=CHATS[e.chat]||{label:e.chat,color:'#888'};
+      html+=`<div class="day-popup-item"><div class="day-popup-dot" style="background:${c.color}"></div>
+        <div><div class="day-popup-name">🐱 ${c.label}</div>
+        <div class="day-popup-hours">${fmtDH(e.debutD,e.debutH)} → ${fmtDH(e.finD,e.finH)}</div>
+        ${e.commentaire?`<div class="day-popup-comment">${esc(e.commentaire)}</div>`:''}</div></div>`;
+    });
+  } else html+=`<div class="day-popup-empty">Aucune absence ce jour</div>`;
+  html+=`</div><div class="day-popup-section"><div class="day-popup-section-title">🙋 Disponibilités</div>`;
+  if (dayDis.length) {
+    dayDis.forEach(e=>{
+      const h=HUMAINS[e.personne]||{label:e.personne,color:'#888',emoji:''};
+      html+=`<div class="day-popup-item"><div class="day-popup-dot" style="background:${h.color}"></div>
+        <div><div class="day-popup-name">${h.emoji} ${h.label}</div>
+        <div class="day-popup-hours">${fmtDH(e.debutD,e.debutH)} → ${fmtDH(e.finD,e.finH)}</div>
+        ${e.commentaire?`<div class="day-popup-comment">${esc(e.commentaire)}</div>`:''}</div></div>`;
+    });
+  } else html+=`<div class="day-popup-empty">Aucune disponibilité ce jour</div>`;
+  html+=`</div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+function closeDayPopup(e) { if(e.target.classList.contains('day-popup-overlay')) e.target.remove(); }
+
+// ===== ABSENCES / DISPOS =====
+async function ajouterAbsence(evt) {
+  spawnBurst(evt);
+  const sel=document.getElementById('abs-chat');
+  const chats=Array.from(sel.selectedOptions).map(o=>o.value);
+  const dd=document.getElementById('abs-debut-date').value;
+  const dh=document.getElementById('abs-debut-heure').value;
+  const fd=document.getElementById('abs-fin-date').value;
+  const fh=document.getElementById('abs-fin-heure').value;
+  const com=document.getElementById('abs-commentaire').value.trim();
+  if (!chats.length){showToast('😿 Choisis au moins un chat !');return;}
+  if (!dd||!fd){showToast('😿 Indique les deux dates !');return;}
+  if (dd+dh>fd+fh){showToast('😿 La fin doit être après le début !');return;}
+  for (const chat of chats) {
+    await client.from('absences').insert([{chat,debutD:dd,debutH:dh,finD:fd,finH:fh,commentaire:com}]);
+  }
+  sel.selectedIndex=-1;
+  ['abs-debut-date','abs-fin-date','abs-commentaire'].forEach(id=>document.getElementById(id).value='');
+  showToast('😸 Absence ajoutée ! Les chats attendent leurs gardiens 🐾');
+  render();
+}
+
+async function ajouterDispo(evt) {
+  spawnBurst(evt);
+  const p=document.getElementById('dis-personne').value;
+  const dd=document.getElementById('dis-debut-date').value;
+  const dh=document.getElementById('dis-debut-heure').value;
+  const fd=document.getElementById('dis-fin-date').value;
+  const fh=document.getElementById('dis-fin-heure').value;
+  const com=document.getElementById('dis-commentaire').value.trim();
+  if (!p){showToast('😿 Choisis ton prénom !');return;}
+  if (!dd||!fd){showToast('😿 Indique les deux dates !');return;}
+  if (dd+dh>fd+fh){showToast('😿 La fin doit être après le début !');return;}
+  await client.from('dispos').insert([{personne:p,debutD:dd,debutH:dh,finD:fd,finH:fh,commentaire:com}]);
+  document.getElementById('dis-personne').value='';
+  ['dis-debut-date','dis-fin-date','dis-commentaire'].forEach(id=>document.getElementById(id).value='');
+  showToast('😻 Disponibilité ajoutée ! Merci, les chats t\'aiment 💕');
+  render();
+}
+
+async function supprimer(type, id) {
+  if (type==='abs') await client.from('absences').delete().eq('id',id);
+  else              await client.from('dispos').delete().eq('id',id);
+  render();
+}
+
+function toggleFilter(k) {
+  activeFilters.has(k)?activeFilters.delete(k):activeFilters.add(k);
+  render();
+}
+
+// ===== FICHES CHATS =====
+async function loadProfiles() {
+  const { data } = await client.from('profils').select('*');
+  const map = {};
+  (data||[]).forEach(row => { map[row.cat_id] = row; });
+  return map;
+}
+
+// ✅ upsertProfile inclut le champ theme pour éviter de l'écraser
+async function upsertProfile(catId, patch) {
+  const { data: rows } = await client.from('profils').select('*').eq('cat_id', catId);
+  const existing = rows?.[0] || null;
+
+  if (rows && rows.length > 1) {
+    const idsToDelete = rows.slice(1).map(r => r.id);
+    await client.from('profils').delete().in('id', idsToDelete);
+  }
+
+  const merged = {
+    cat_id:       catId,
+    personnalite: existing?.personnalite || '',
+    besoins:      existing?.besoins      || '',
+    localisation: existing?.localisation || '',
+    vet_nom:      existing?.vet_nom      || '',
+    vet_adresse:  existing?.vet_adresse  || '',
+    vet_tel:      existing?.vet_tel      || '',
+    vigilance:    existing?.vigilance    || [],
+    photo:        existing?.photo        || null,
+    theme:        existing?.theme        || 'joueur', // ✅ préservé à chaque upsert
+    ...patch,
+  };
+
+  if (existing?.id) {
+    await client.from('profils').update(merged).eq('id', existing.id);
+  } else {
+    await client.from('profils').insert([merged]);
+  }
+}
+
+async function saveProfile(catId) {
+  const btn = document.getElementById(`save-btn-${catId}`);
+  if (btn) btn.classList.add('saving');
+
+  await upsertProfile(catId, {
+    personnalite: document.getElementById(`edit-${catId}-personnalite`)?.value || '',
+    besoins:      document.getElementById(`edit-${catId}-besoins`)?.value      || '',
+    localisation: document.getElementById(`edit-${catId}-localisation`)?.value || '',
+    vet_nom:      document.getElementById(`edit-${catId}-vet-nom`)?.value      || '',
+    vet_adresse:  document.getElementById(`edit-${catId}-vet-adresse`)?.value  || '',
+    vet_tel:      document.getElementById(`edit-${catId}-vet-tel`)?.value      || '',
+  });
+
+  if (btn) btn.classList.remove('saving');
+  editModes[catId] = false;
+  const cat = CHATS_PROFILS.find(c=>c.id===catId);
+  showToast(`✅ Fiche de ${cat?.nom} sauvegardée !`);
+  renderProfiles();
+}
+
+async function addVigilance(catId) {
+  const input = document.getElementById(`${catId}-vigilance-input`);
+  const val = input.value.trim();
+  if (!val) return;
+  const { data: rows } = await client.from('profils').select('*').eq('cat_id', catId);
+  const existing = rows?.[0] || null;
+  const vigilance = [...(existing?.vigilance || []), val];
+  await upsertProfile(catId, { vigilance });
+  input.value = '';
+  renderProfiles();
+}
+
+async function removeVigilance(catId, index) {
+  const { data: rows } = await client.from('profils').select('*').eq('cat_id', catId);
+  const existing = rows?.[0] || null;
+  if (!existing) return;
+  const vigilance = [...(existing.vigilance || [])];
+  vigilance.splice(index, 1);
+  await upsertProfile(catId, { vigilance });
+  renderProfiles();
+}
+
+async function handlePhotoUpload(catId, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    await upsertProfile(catId, { photo: e.target.result });
+    renderProfiles();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function setTheme(catId, themeKey) {
+  await upsertProfile(catId, { theme: themeKey });
+  renderProfiles();
+}
+
+function switchCatTab(catId) {
+  activeCatTab = catId;
+  renderProfiles();
+}
+
+function toggleEditMode(catId) {
+  editModes[catId] = !editModes[catId];
+  renderProfiles();
+}
+
+async function renderProfiles() {
+  const profiles = await loadProfiles();
+  const nav = document.getElementById('cat-tabs-nav');
+  const container = document.getElementById('cat-fiche-container');
+  if (!nav || !container) return;
+
+  if (!activeCatTab) activeCatTab = CHATS_PROFILS[0].id;
+
+  nav.innerHTML = CHATS_PROFILS.map(cat => `
+    <button class="cat-tab-btn${activeCatTab===cat.id?' active':''}"
+      onclick="switchCatTab('${cat.id}')">
+      <div class="cat-tab-dot" style="background:${cat.color}"></div>
+      ${cat.nom}
+    </button>
+  `).join('');
+
+  const cat    = CHATS_PROFILS.find(c=>c.id===activeCatTab);
+  const p      = profiles[cat.id] || {};
+  const isEdit = editModes[cat.id] || false;
+  const theme  = THEMES[p.theme] || THEMES['joueur'];
+
+  const photoHtml = p.photo
+    ? `<img class="fiche-photo" src="${p.photo}" alt="${cat.nom}">`
+    : `<div class="fiche-photo-placeholder">${cat.emoji}</div>`;
+
+  const vigilanceTags = (p.vigilance||[]).map((v,i) =>
+    isEdit
+      ? `<div class="vigilance-tag">⚠️ ${esc(v)}<button class="vigilance-tag-del" onclick="removeVigilance('${cat.id}',${i})">×</button></div>`
+      : `<div class="vigilance-tag">⚠️ ${esc(v)}</div>`
+  ).join('');
+
+  function fieldText(id, val, placeholder) {
+    return `
+      <div class="fiche-read-text${val?'':' empty'}" style="${isEdit?'display:none;':''}">${val ? esc(val) : placeholder}</div>
+      <textarea class="fiche-edit-textarea" id="edit-${id}" placeholder="${placeholder}"
+        style="${isEdit?'display:block;':''}" rows="3">${val ? esc(val) : ''}</textarea>`;
+  }
+
+  function fieldInput(id, val, placeholder, type='text') {
+    return `
+      <div class="fiche-vet-item-val${val?'':' empty'}" style="${isEdit?'display:none;':''}">
+        ${val ? esc(val) : `<span style="color:var(--text3);font-style:italic;font-weight:400">${placeholder}</span>`}
+      </div>
+      <input class="fiche-edit-input" type="${type}" id="edit-${id}"
+        placeholder="${placeholder}" value="${esc(val||'')}"
+        style="${isEdit?'display:block;':''}">`;
+  }
+
+  container.innerHTML = `
+  <div class="cat-fiche-card">
+    <div class="fiche-header" style="background:${theme.bg}">
+      <div class="fiche-photo-wrap">
+        ${photoHtml}
+        ${isEdit?`<label class="fiche-photo-edit-btn" title="Changer la photo">📷<input class="fiche-photo-input" type="file" accept="image/*" onchange="handlePhotoUpload('${cat.id}',this)"></label>`:''}
+      </div>
+      <div class="fiche-header-info">
+        <div class="fiche-cat-name"><div class="cat-color-badge" style="background:rgba(255,255,255,0.6);width:14px;height:14px;"></div>${cat.nom}</div>
+        <div class="fiche-cat-subtitle">🐱 Fiche de garde · ${theme.label}</div>
+      </div>
+      <button class="fiche-edit-btn${isEdit?' active':''}" onclick="toggleEditMode('${cat.id}')">
+        ${isEdit?'✅ Terminer':'✏️ Modifier'}
+      </button>
+    </div>
+
+    <div class="fiche-mood-selector${isEdit?' visible':''}" style="background:${theme.bg}">
+      <div class="fiche-mood-label">Choisir l'ambiance de la fiche</div>
+      <div class="fiche-mood-options">
+        ${Object.entries(THEMES).map(([key,t])=>
+          `<button class="fiche-mood-opt${(p.theme||'joueur')===key?' selected':''}" onclick="setTheme('${cat.id}','${key}')">${t.label}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    <div class="fiche-body">
+
+      <div class="fiche-section">
+        <div class="fiche-section-header"><span class="fiche-section-icon">😸</span><span class="fiche-section-title">Personnalité</span></div>
+        ${fieldText(cat.id+'-personnalite', p.personnalite, 'Aucune info renseignée')}
+      </div>
+      <div class="fiche-divider"></div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-header"><span class="fiche-section-icon">🍽️</span><span class="fiche-section-title">Besoins pendant l'absence</span></div>
+        ${fieldText(cat.id+'-besoins', p.besoins, 'Aucune info renseignée')}
+      </div>
+      <div class="fiche-divider"></div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-header"><span class="fiche-section-icon">📍</span><span class="fiche-section-title">Où trouver les éléments importants</span></div>
+        ${fieldText(cat.id+'-localisation', p.localisation, 'Aucune info renseignée')}
+      </div>
+      <div class="fiche-divider"></div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-header"><span class="fiche-section-icon">🏥</span><span class="fiche-section-title">Vétérinaire</span></div>
+        <div class="fiche-vet-grid">
+          <div class="fiche-vet-item">
+            <div class="fiche-vet-item-label">Nom / cabinet</div>
+            ${fieldInput(cat.id+'-vet-nom', p.vet_nom, 'Non renseigné')}
+          </div>
+          <div class="fiche-vet-item">
+            <div class="fiche-vet-item-label">Téléphone</div>
+            ${fieldInput(cat.id+'-vet-tel', p.vet_tel, 'Non renseigné', 'tel')}
+          </div>
+          <div class="fiche-vet-item" style="grid-column:1/-1">
+            <div class="fiche-vet-item-label">Adresse</div>
+            ${fieldInput(cat.id+'-vet-adresse', p.vet_adresse, 'Non renseignée')}
+          </div>
+        </div>
+      </div>
+      <div class="fiche-divider"></div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-header"><span class="fiche-section-icon">⚠️</span><span class="fiche-section-title">Points de vigilance</span></div>
+        <div class="vigilance-tags" style="margin-bottom:${isEdit?'10px':'0'}">
+          ${vigilanceTags||'<span style="font-size:13px;color:var(--text3);font-weight:600;">Aucun point de vigilance</span>'}
+        </div>
+        ${isEdit?`
+          <div class="vigilance-add-row">
+            <input class="vigilance-add-input" type="text" id="${cat.id}-vigilance-input"
+              placeholder="ex. Allergique au poulet..."
+              onkeydown="if(event.key==='Enter') addVigilance('${cat.id}')">
+            <button class="vigilance-add-btn" onclick="addVigilance('${cat.id}')">+ Ajouter</button>
+          </div>`:''}
+      </div>
+
+      <button class="fiche-save-btn${isEdit?' visible':''}" id="save-btn-${cat.id}" onclick="saveProfile('${cat.id}')">
+        🐾 Sauvegarder la fiche de ${cat.nom}
+      </button>
+
+    </div>
+  </div>`;
+}
+
+// ===== RENDER PRINCIPAL =====
+async function render() {
+  const data = await load();
+  const total = data.absences.length + data.dispos.length;
+  document.getElementById('header-count').textContent = total+' entrée'+(total>1?'s':'');
+
+  const usedC = new Set(data.absences.map(e=>e.chat));
+  const usedH = new Set(data.dispos.map(e=>e.personne));
+
+  const bar = document.getElementById('filter-bar');
+  let fhtml = `<span style="font-size:12px;font-weight:800;color:var(--text3);flex-shrink:0;">🔍 Filtrer :</span>`;
+  usedC.forEach(k=>{if(!CHATS[k])return;const on=activeFilters.has(k);fhtml+=`<div class="filter-chip${on?' on':''}" style="${on?`background:${CHATS[k].color};`:''}" onclick="toggleFilter('${k}')">🐱 ${CHATS[k].label}</div>`;});
+  usedH.forEach(k=>{if(!HUMAINS[k])return;const on=activeFilters.has(k);const em=HUMAINS[k].emoji||'';fhtml+=`<div class="filter-chip${on?' on':''}" style="${on?`background:${HUMAINS[k].color};`:''}" onclick="toggleFilter('${k}')">${em} ${HUMAINS[k].label}</div>`;});
+  bar.innerHTML = fhtml;
+
+  const auj = todayStr();
+  let absences = [...data.absences].sort((a,b)=>(a.debutD+a.debutH).localeCompare(b.debutD+b.debutH));
+  let dispos   = [...data.dispos].sort((a,b)=>(a.debutD+a.debutH).localeCompare(b.debutD+b.debutH));
+  if (activeFilters.size) {
+    absences = absences.filter(e=>activeFilters.has(e.chat));
+    dispos   = dispos.filter(e=>activeFilters.has(e.personne));
+  }
+  if (activePeriod==='futur') {
+    absences = absences.filter(e=>e.finD>=auj);
+    dispos   = dispos.filter(e=>e.finD>=auj);
+  } else {
+    absences = absences.filter(e=>e.finD<auj);
+    dispos   = dispos.filter(e=>e.finD<auj);
+  }
+
+  function rowAbs(e) {
+    const c=CHATS[e.chat]||{label:e.chat,initiales:'?',color:'#888'};
+    return `<div class="entry-row">
+      <div class="entry-avatar" style="background:${c.color}">${c.initiales}</div>
+      <div class="entry-info">
+        <div class="entry-name">🐱 ${esc(c.label)}</div>
+        <div class="entry-dates"><span class="entry-tag tag-absence">Absence</span>${esc(fmtDH(e.debutD,e.debutH))} → ${esc(fmtDH(e.finD,e.finH))}</div>
+        ${e.commentaire?`<div class="entry-comment">${esc(e.commentaire)}</div>`:''}
+      </div>
+      <button class="entry-del" onclick="supprimer('abs','${e.id}')">✕</button>
+    </div>`;
+  }
+  function rowDis(e) {
+    const h=HUMAINS[e.personne]||{label:e.personne,initiales:'?',color:'#888',emoji:''};
+    return `<div class="entry-row">
+      <div class="entry-avatar" style="background:${h.color}">${h.initiales}</div>
+      <div class="entry-info">
+        <div class="entry-name">${h.emoji||''} ${esc(h.label)}</div>
+        <div class="entry-dates"><span class="entry-tag tag-dispo">Disponible</span>${esc(fmtDH(e.debutD,e.debutH))} → ${esc(fmtDH(e.finD,e.finH))}</div>
+        ${e.commentaire?`<div class="entry-comment">${esc(e.commentaire)}</div>`:''}
+      </div>
+      <button class="entry-del" onclick="supprimer('dis','${e.id}')">✕</button>
+    </div>`;
+  }
+
+  document.getElementById('liste-absences').innerHTML = absences.length
+    ? absences.map(rowAbs).join('')
+    : `<div class="empty-state"><span class="empty-icon">🏠</span><p class="empty-text">Aucune absence ${activePeriod==='futur'?'à venir':'passée'}</p></div>`;
+  document.getElementById('liste-dispos').innerHTML = dispos.length
+    ? dispos.map(rowDis).join('')
+    : `<div class="empty-state"><span class="empty-icon">🙀</span><p class="empty-text">Aucune disponibilité ${activePeriod==='futur'?'à venir':'passée'}</p></div>`;
+
+  const daysInMonth = new Date(calYear,calMonth+1,0).getDate();
+  const firstDow    = (new Date(calYear,calMonth,1).getDay()+6)%7;
+  const tday        = todayStr();
+  const dayColors   = {};
+
+  for (let d=1;d<=daysInMonth;d++) {
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const colors=new Set();
+    data.absences.forEach(e=>{if(ds>=e.debutD&&ds<=e.finD&&CHATS[e.chat])colors.add(CHATS[e.chat].color);});
+    data.dispos.forEach(e=>{if(ds>=e.debutD&&ds<=e.finD&&HUMAINS[e.personne])colors.add(HUMAINS[e.personne].color);});
+    dayColors[d]=[...colors];
+  }
+
+  document.getElementById('cal-titre').textContent = MOIS[calMonth]+' '+calYear;
+  let chtml = JOURS.map(j=>`<div class="cal-dow">${j}</div>`).join('');
+  for (let i=0;i<firstDow;i++) chtml+=`<div></div>`;
+  for (let d=1;d<=daysInMonth;d++) {
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = ds===tday;
+    const hasAbs  = data.absences.some(e=>ds>=e.debutD&&ds<=e.finD);
+    const hasDis  = data.dispos.some(e=>ds>=e.debutD&&ds<=e.finD);
+    let cc=''; if(hasAbs&&hasDis)cc=' safe'; else if(hasAbs)cc=' danger';
+    const dots=dayColors[d].map(c=>`<div class="dot" style="background:${c}"></div>`).join('');
+    chtml+=`<div class="cal-day${isToday?' today':''}${cc}" onclick="openDayPopup('${ds}')">
+      <div class="day-num">${d}</div>${dots?`<div class="day-dots">${dots}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = chtml;
+
+  let leg='';
+  if(usedC.size){leg+=`<div class="legend-sep">🐱 Absences chats</div>`;usedC.forEach(k=>{if(CHATS[k])leg+=`<div class="legend-item"><div class="legend-dot" style="background:${CHATS[k].color}"></div>${CHATS[k].label}</div>`;});}
+  if(usedH.size){leg+=`<div class="legend-sep">🙋 Disponibilités</div>`;usedH.forEach(k=>{if(HUMAINS[k])leg+=`<div class="legend-item"><div class="legend-dot" style="background:${HUMAINS[k].color}"></div>${HUMAINS[k].label}</div>`;});}
+  document.getElementById('legende').innerHTML = leg;
+
+  updateMood(data);
+}
+
+function updateMood(data) {
+  const cat  = document.getElementById('mood-cat');
+  const txt  = document.getElementById('mood-text');
+  const bloc = document.getElementById('mood-dates');
+  if (!cat) return;
+
+  const joursAbsence = new Set();
+  data.absences.forEach(e => {
+    let d = new Date(e.debutD);
+    const fin = new Date(e.finD);
+    while (d <= fin) {
+      joursAbsence.add(d.toISOString().slice(0,10));
+      d.setDate(d.getDate()+1);
+    }
+  });
+
+  const aujourdhui = new Date().toISOString().slice(0,10);
+  const joursSansGardien = [...joursAbsence].filter(ds =>
+    ds >= aujourdhui && !data.dispos.some(e => ds >= e.debutD && ds <= e.finD)
+  ).sort();
+
+  if (joursAbsence.size === 0) {
+    cat.textContent='😴'; txt.textContent='Aucune absence déclarée pour l\'instant';
+    bloc.style.display='none'; return;
+  }
+
+  if (joursSansGardien.length === 0) {
+    cat.textContent='😸'; txt.textContent='Tous les jours sont couverts ! Les chats ronronnent 🐾';
+    bloc.style.display='none';
+  } else {
+    cat.textContent='😿'; txt.textContent='Des jours sans gardien !';
+
+    // Pour chaque jour sans gardien, trouve quels chats sont concernés
+    const periodes = [];
+    let debut = joursSansGardien[0], fin = joursSansGardien[0];
+    for (let i=1; i<joursSansGardien.length; i++) {
+      const diff = (new Date(joursSansGardien[i]) - new Date(joursSansGardien[i-1])) / 86400000;
+      if (diff === 1) { fin = joursSansGardien[i]; }
+      else { periodes.push({debut, fin}); debut = joursSansGardien[i]; fin = joursSansGardien[i]; }
+    }
+    periodes.push({debut, fin});
+
+    bloc.innerHTML = periodes.map(p => {
+      const [ay,am,ad] = p.debut.split('-');
+      const [by,bm,bd] = p.fin.split('-');
+      const label = p.debut===p.fin
+        ? `📅 ${ad}/${am}/${ay}`
+        : `📅 ${ad}/${am}/${ay} → ${bd}/${bm}/${by}`;
+
+      // Trouve les chats concernés sur cette période
+      const chatsConcernes = data.absences
+        .filter(e => p.debut <= e.finD && p.fin >= e.debutD)
+        .map(e => CHATS[e.chat]?.label || e.chat)
+        .filter((v, i, arr) => arr.indexOf(v) === i); // dédoublonne
+
+      const chatsHtml = chatsConcernes.map(nom =>
+        `<span style="
+          background: rgba(208,64,32,0.12);
+          color: #d04020;
+          font-size: 11px;
+          font-weight: 700;
+          padding: 2px 8px;
+          border-radius: 50px;
+          margin-left: 4px;
+        ">🐱 ${nom}</span>`
+      ).join('');
+
+      return `<div style="
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        background: #fff0eb;
+        border-radius: 50px;
+        padding: 4px 12px;
+        margin: 3px 4px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #d04020;
+        display: inline-flex;
+      ">${label}${chatsHtml}</div>`;
+    }).join('');
+
+    bloc.style.display = 'block';
+  }
+}
+
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}render();}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}render();}
+
+function spawnParticles() {
+  const container=document.getElementById('particles');
+  const emojis=['🐾','🐱','😸','✨','💕','🐈','😺'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('div');
+    el.className='patte';
+    el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left=Math.random()*100+'vw';
+    el.style.top=(40+Math.random()*55)+'vh';
+    el.style.animationDelay=(Math.random()*6)+'s';
+    el.style.animationDuration=(4+Math.random()*5)+'s';
+    el.style.fontSize=(12+Math.random()*14)+'px';
+    container.appendChild(el);
+  }
+}
+
+const n=new Date();
+calYear=n.getFullYear();
+calMonth=n.getMonth();
+spawnParticles();
+render();
+</script>
+</body>
+</html>
